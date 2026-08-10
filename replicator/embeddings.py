@@ -21,8 +21,8 @@ class EmbeddingClient:
         for vector in vectors:
             if len(vector) != self.config.dimensions:
                 raise ValueError(
-                    f"Embedding dimension mismatch: configured {self.config.dimensions}, "
-                    f"but model '{self.config.model_name}' returned {len(vector)}. "
-                    "Update the embedding dimensions setting and recreate the target table."
+                    f"Embedding 維度不一致：目前設定為 {self.config.dimensions}，"
+                    f"但模型 '{self.config.model_name}' 回傳 {len(vector)} 維。"
+                    "請更新 embedding 維度設定，並刪除重建目標資料表。"
                 )
         return vectors

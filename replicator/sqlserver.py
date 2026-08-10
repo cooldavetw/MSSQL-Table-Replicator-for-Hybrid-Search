@@ -36,7 +36,7 @@ class ColumnInfo:
 
 def quote_identifier(name: str) -> str:
     if not name or "\x00" in name:
-        raise ValueError("Identifier cannot be empty or contain null bytes.")
+        raise ValueError("識別名稱不可為空，也不可包含 null 位元組。")
     return f"[{name.replace(']', ']]')}]"
 
 
@@ -178,7 +178,7 @@ def build_create_target_table_sql(
     source_columns = list(source_columns)
     key_column = find_column(source_columns, source.key_column)
     if key_column is None:
-        raise ValueError(f"Selected key column '{source.key_column}' was not found in source metadata.")
+        raise ValueError(f"在來源欄位中找不到選取的鍵值欄位 '{source.key_column}'。")
 
     columns = [
         column_definition(c, force_not_null=identifiers_equal(c.name, key_column.name))
@@ -268,7 +268,7 @@ def create_fulltext_index(
 ) -> None:
     text_columns = [c for c in source_columns if c.name in source.embedding_columns and c.is_text]
     if not text_columns:
-        raise ValueError("At least one selected embedding column must be a text column for full-text indexing.")
+        raise ValueError("至少要選擇一個文字欄位作為 embedding 欄位，才能建立全文檢索索引。")
 
     table = qualified_name(target.schema_name, target.table_name)
     catalog = quote_identifier(target.fulltext_catalog)
@@ -352,17 +352,17 @@ ORDER BY duplicate_count DESC
         cursor.execute(null_sql)
         if cursor.fetchone() is not None:
             raise RuntimeError(
-                f"Selected key column '{source.key_column}' contains NULL values. "
-                "Choose a non-null unique key column."
+                f"選取的鍵值欄位 '{source.key_column}' 包含 NULL 值。"
+                "請選擇不為 NULL 且唯一的鍵值欄位。"
             )
 
         cursor.execute(duplicate_sql)
         duplicate = cursor.fetchone()
         if duplicate is not None:
             raise RuntimeError(
-                f"Selected key column '{source.key_column}' contains duplicate value "
-                f"{duplicate['duplicate_key']!r} ({duplicate['duplicate_count']} rows). "
-                "Choose a unique key column."
+                f"選取的鍵值欄位 '{source.key_column}' 包含重複值 "
+                f"{duplicate['duplicate_key']!r}（{duplicate['duplicate_count']} 筆）。"
+                "請選擇唯一的鍵值欄位。"
             )
 
 
