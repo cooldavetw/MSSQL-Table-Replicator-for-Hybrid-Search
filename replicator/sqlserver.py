@@ -340,7 +340,7 @@ def read_source_batch(
 def validate_source_key(conn: Connection, source: SourceTableConfig) -> None:
     table = qualified_name(source.schema_name, source.table_name)
     key = quote_identifier(source.key_column)
-    null_sql = f"SELECT TOP (1) 1 FROM {table} WHERE {key} IS NULL"
+    null_sql = f"SELECT TOP (1) 1 AS has_null FROM {table} WHERE {key} IS NULL"
     duplicate_sql = f"""
 SELECT TOP (1) {key} AS duplicate_key, COUNT_BIG(*) AS duplicate_count
 FROM {table}
